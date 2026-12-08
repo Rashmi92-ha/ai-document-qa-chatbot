@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { env } from "./config/env.js";
 import healthRoute from "./routes/health.route.js";
+import uploadRoute from "./routes/upload.route.js";
 
 const app = express();
 
@@ -11,6 +12,7 @@ app.use(express.json());
 
 // Routes
 app.use("/api/health", healthRoute);
+app.use("/api/upload", uploadRoute);
 
 // 404 handler
 app.use((req, res) => {
