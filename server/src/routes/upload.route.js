@@ -5,6 +5,7 @@ import { unlink } from "node:fs/promises";
 import { loadDocument } from "../services/loader.service.js";
 import { splitIntoChunks } from "../services/chunker.service.js";
 import { generateEmbeddings } from "../services/embedder.service.js";
+import { storeDocumentChunks } from "../services/qdrant.service.js";
 
 const router = Router();
 
@@ -74,11 +75,17 @@ router.post("/", upload.single("document"), async (req, res, next) => {
       embedding: embeddings[index],
     }));
 
+    const totalStored = await storeDocumentChunks(
+      req.file.originalname,
+      embeddedChunks,
+    );
+
     return res.status(200).json({
-      message: "Document uploaded and embedded successfully",
+      message: "Document uploaded, embedded, and stored successfully",
       fileName: req.file.originalname,
       characters: extractedText.length,
       totalChunks: embeddedChunks.length,
+      totalStored,
       embeddingDimensions: embeddedChunks[0].embedding.length,
       chunks: embeddedChunks.map((chunk) => ({
         content: chunk.content,

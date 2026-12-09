@@ -10,8 +10,8 @@ server/.env
 server/.env.*
 
 # Uploaded documents
-server/uploads/*
-!server/uploads/.gitkeep
+uploads/*
+!uploads/.gitkeep
 
 # Vector database files
 server/data/*
