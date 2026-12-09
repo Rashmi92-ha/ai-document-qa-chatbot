@@ -14,7 +14,7 @@ app.use(express.json());
 // Routes
 app.use("/api/health", healthRoute);
 app.use("/api/upload", uploadRoute);
-app.use("/api/search", searchRouter);
+app.use("/api/search", searchRouter); 
 
 // 404 handler
 app.use((req, res) => {
