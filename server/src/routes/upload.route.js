@@ -2,8 +2,8 @@ import { Router } from "express";
 import multer from "multer";
 import path from "node:path";
 import { unlink } from "node:fs/promises";
-
 import { loadDocument } from "../services/loader.service.js";
+import { splitIntoChunks } from "../services/chunker.service.js";
 
 const router = Router();
 
@@ -60,11 +60,15 @@ router.post("/", upload.single("document"), async (req, res, next) => {
       });
     }
 
+    // Split extracted text into chunks
+    const chunks = splitIntoChunks(extractedText);
+
     return res.status(200).json({
       message: "Document uploaded and processed successfully",
       fileName: req.file.originalname,
       characters: extractedText.length,
-      text: extractedText,
+      totalChunks: chunks.length,
+      chunks,
     });
   } catch (error) {
     next(error);
