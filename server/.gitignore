@@ -14,8 +14,8 @@ uploads/*
 !uploads/.gitkeep
 
 # Vector database files
-server/data/*
-!server/data/.gitkeep
+data/*
+data/.gitkeep
 
 # Logs
 *.log

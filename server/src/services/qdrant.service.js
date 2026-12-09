@@ -65,3 +65,22 @@ export const storeDocumentChunks = async (fileName, chunks) => {
 
   return points.length;
 };
+
+export const searchSimilarChunks = async (embedding, limit = 3) => {
+  if (!Array.isArray(embedding) || embedding.length !== VECTOR_SIZE) {
+    throw new Error("A valid query embedding is required");
+  }
+
+  if (!Number.isInteger(limit) || limit <= 0) {
+    throw new Error("Limit must be a positive integer");
+  }
+
+  const result = await qdrantClient.query(COLLECTION_NAME, {
+    query: embedding,
+    limit,
+    with_payload: true,
+    with_vector: false,
+  });
+
+  return result.points;
+};
