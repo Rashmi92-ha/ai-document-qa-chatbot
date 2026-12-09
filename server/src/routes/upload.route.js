@@ -4,6 +4,7 @@ import path from "node:path";
 import { unlink } from "node:fs/promises";
 import { loadDocument } from "../services/loader.service.js";
 import { splitIntoChunks } from "../services/chunker.service.js";
+import { generateEmbeddings } from "../services/embedder.service.js";
 
 const router = Router();
 
@@ -62,13 +63,30 @@ router.post("/", upload.single("document"), async (req, res, next) => {
 
     // Split extracted text into chunks
     const chunks = splitIntoChunks(extractedText);
+    // Generate embeddings for all document chunks
+    const embeddings = await generateEmbeddings(
+      chunks.map((chunk) => chunk.content),
+    );
+
+    // Combine chunks with their corresponding embeddings
+    const embeddedChunks = chunks.map((chunk, index) => ({
+      ...chunk,
+      embedding: embeddings[index],
+    }));
 
     return res.status(200).json({
-      message: "Document uploaded and processed successfully",
+      message: "Document uploaded and embedded successfully",
       fileName: req.file.originalname,
       characters: extractedText.length,
-      totalChunks: chunks.length,
-      chunks,
+      totalChunks: embeddedChunks.length,
+      embeddingDimensions: embeddedChunks[0].embedding.length,
+      chunks: embeddedChunks.map((chunk) => ({
+        content: chunk.content,
+        start: chunk.start,
+        end: chunk.end,
+        embeddingDimensions: chunk.embedding.length,
+        embeddingPreview: chunk.embedding.slice(0, 5),
+      })),
     });
   } catch (error) {
     next(error);
