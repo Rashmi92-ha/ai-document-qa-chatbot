@@ -4,6 +4,7 @@ import { env } from "./config/env.js";
 import healthRoute from "./routes/health.route.js";
 import uploadRoute from "./routes/upload.route.js";
 import searchRouter from "./routes/search.route.js";
+import chatRouter from "./routes/chat.route.js";
 
 const app = express();
 
@@ -14,7 +15,8 @@ app.use(express.json());
 // Routes
 app.use("/api/health", healthRoute);
 app.use("/api/upload", uploadRoute);
-app.use("/api/search", searchRouter); 
+app.use("/api/search", searchRouter);
+app.use("/api/chat", chatRouter);
 
 // 404 handler
 app.use((req, res) => {
