@@ -6,7 +6,7 @@ const LLM_PROVIDER = process.env.LLM_PROVIDER || "mock";
 
 export const generateRagResponse = async (question) => {
   // Step 1: Retrieve relevant document chunks
-  const chunks = await retrieveRelevantChunks(question, 3);
+  const chunks = await retrieveRelevantChunks(question, 5);
 
   // Step 2: Handle empty retrieval results
   if (chunks.length === 0) {
