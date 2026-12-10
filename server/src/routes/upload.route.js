@@ -5,7 +5,7 @@ import { unlink } from "node:fs/promises";
 import { loadDocument } from "../services/loader.service.js";
 import { splitIntoChunks } from "../services/chunker.service.js";
 import { generateEmbeddings } from "../services/embedder.service.js";
-import { storeDocumentChunks } from "../services/qdrant.service.js";
+import { replaceDocumentChunks } from "../services/document.service.js";
 
 const router = Router();
 
@@ -75,10 +75,12 @@ router.post("/", upload.single("document"), async (req, res, next) => {
       embedding: embeddings[index],
     }));
 
-    const totalStored = await storeDocumentChunks(
+    const replacementResult = await replaceDocumentChunks(
       req.file.originalname,
       embeddedChunks,
     );
+
+    const totalStored = replacementResult.totalStored;
 
     return res.status(200).json({
       message: "Document uploaded, embedded, and stored successfully",

@@ -66,7 +66,11 @@ export const storeDocumentChunks = async (fileName, chunks) => {
   return points.length;
 };
 
-export const searchSimilarChunks = async (embedding, limit = 3) => {
+export const searchSimilarChunks = async (
+  embedding,
+  limit = 3,
+  fileName = null,
+) => {
   if (!Array.isArray(embedding) || embedding.length !== VECTOR_SIZE) {
     throw new Error("A valid query embedding is required");
   }
@@ -75,12 +79,50 @@ export const searchSimilarChunks = async (embedding, limit = 3) => {
     throw new Error("Limit must be a positive integer");
   }
 
+  const filter = fileName
+    ? {
+        must: [
+          {
+            key: "fileName",
+            match: {
+              value: fileName,
+            },
+          },
+        ],
+      }
+    : undefined;
+
   const result = await qdrantClient.query(COLLECTION_NAME, {
     query: embedding,
     limit,
+    filter,
     with_payload: true,
     with_vector: false,
   });
 
   return result.points;
+};
+
+export const deleteDocumentChunks = async (fileName) => {
+  if (typeof fileName !== "string" || !fileName.trim()) {
+    throw new Error("A valid file name is required");
+  }
+
+  const result = await qdrantClient.delete(COLLECTION_NAME, {
+    filter: {
+      must: [
+        {
+          key: "fileName",
+          match: {
+            value: fileName,
+          },
+        },
+      ],
+    },
+    wait: true,
+  });
+
+  console.log(`Existing chunks deleted for: ${fileName}`);
+
+  return result;
 };
