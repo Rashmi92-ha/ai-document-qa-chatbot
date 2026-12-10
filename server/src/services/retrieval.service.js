@@ -1,7 +1,7 @@
 import { generateEmbedding } from "./embedder.service.js";
 import { searchSimilarChunks } from "./qdrant.service.js";
 
-const MIN_SIMILARITY_SCORE = 0.3;
+const MIN_SIMILARITY_SCORE = 0.28;
 
 export const retrieveRelevantChunks = async (query, limit = 3, fileName = null) => {
   if (typeof query !== "string" || !query.trim()) {
