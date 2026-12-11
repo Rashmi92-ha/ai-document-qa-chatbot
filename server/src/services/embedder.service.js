@@ -30,20 +30,29 @@ export const generateEmbeddings = async (texts) => {
 
   const extractor = await getEmbeddingPipeline();
 
-  const output = await extractor(texts, {
-    pooling: "mean",
-    normalize: true,
-  });
+  const BATCH_SIZE = 8;
+  const allEmbeddings = [];
 
-  const dimensions = output.dims[output.dims.length - 1];
-  const batchSize = output.dims[0];
+  for (let i = 0; i < texts.length; i += BATCH_SIZE) {
+    const batch = texts.slice(i, i + BATCH_SIZE);
 
-  return Array.from({ length: batchSize }, (_, index) => {
-    const start = index * dimensions;
-    const end = start + dimensions;
+    const output = await extractor(batch, {
+      pooling: "mean",
+      normalize: true,
+    });
 
-    return Array.from(output.data.slice(start, end));
-  });
+    const dimensions = output.dims[output.dims.length - 1];
+    const batchSize = output.dims[0];
+
+    for (let index = 0; index < batchSize; index++) {
+      const start = index * dimensions;
+      const end = start + dimensions;
+
+      allEmbeddings.push(Array.from(output.data.slice(start, end)));
+    }
+  }
+
+  return allEmbeddings;
 };
 
 // Generate an embedding for a single text
