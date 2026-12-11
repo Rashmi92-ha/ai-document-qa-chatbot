@@ -27,3 +27,6 @@ data/.gitkeep
 # OS
 .DS_Store
 Thumbs.db
+
+# Server build output
+dist/
