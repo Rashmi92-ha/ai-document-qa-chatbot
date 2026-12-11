@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import ChatMessage from "./ChatMessage";
 import ChatComposer from "./ChatComposer";
-
-const API_URL = "http://localhost:5000/api";
+import API_URL from "../services/api";
 
 function ChatWindow() {
   const [messages, setMessages] = useState([]);
