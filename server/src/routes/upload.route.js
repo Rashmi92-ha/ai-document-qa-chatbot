@@ -88,14 +88,7 @@ router.post("/", upload.single("document"), async (req, res, next) => {
       characters: extractedText.length,
       totalChunks: embeddedChunks.length,
       totalStored,
-      embeddingDimensions: embeddedChunks[0].embedding.length,
-      chunks: embeddedChunks.map((chunk) => ({
-        content: chunk.content,
-        start: chunk.start,
-        end: chunk.end,
-        embeddingDimensions: chunk.embedding.length,
-        embeddingPreview: chunk.embedding.slice(0, 5),
-      })),
+      embeddingDimensions: 384,
     });
   } catch (error) {
     next(error);
