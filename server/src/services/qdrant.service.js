@@ -28,6 +28,23 @@ export const initializeCollection = async () => {
   } else {
     console.log(`Collection '${COLLECTION_NAME}' already exists`);
   }
+
+  // Check whether the fileName payload index already exists.
+  const collectionInfo = await qdrantClient.getCollection(COLLECTION_NAME);
+
+  const fileNameIndex = collectionInfo.payload_schema?.fileName;
+
+  if (!fileNameIndex) {
+    await qdrantClient.createPayloadIndex(COLLECTION_NAME, {
+      field_name: "fileName",
+      field_schema: "keyword",
+      wait: true,
+    });
+
+    console.log("Payload index 'fileName' created successfully");
+  } else {
+    console.log("Payload index 'fileName' already exists");
+  }
 };
 
 export const storeDocumentChunks = async (fileName, chunks) => {
