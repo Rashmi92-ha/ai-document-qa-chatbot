@@ -6,6 +6,7 @@ const VECTOR_SIZE = 384;
 
 export const qdrantClient = new QdrantClient({
   url: process.env.QDRANT_URL,
+  apiKey: process.env.QDRANT_API_KEY || undefined,
 });
 
 export const initializeCollection = async () => {
